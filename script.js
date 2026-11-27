@@ -1,9 +1,10 @@
 /* ===== CONFIGURACIÓN (edita aquí) ===== */
 // src: ruta del audio de Daske (ej. 'audio/cancion1.mp3'). demo:true = pista generada por código.
+// rival: sprite del Retador de ese nivel.
 const SONGS = [
-  { id: 's1', title: 'Canción 1 (por definir)', artist: 'Daske Gaitán', src: 'audio/nivel1.mp3', bg: [ '#2b1055', '#ff3d81' ], bgImage: 'assets/nivel1_bg.jpg' },
-  { id: 's2', title: 'Canción 2 (por definir)', artist: 'Daske Gaitán', src: 'audio/nivel2.mp3', bg: [ '#0f2027', '#2ee6d6' ], bgImage: 'assets/nivel2_bg.jpg' },
-  { id: 's3', title: 'Canción 3 (por definir)', artist: 'Daske Gaitán', src: 'audio/nivel3.mp3', bg: [ '#232526', '#ffd23f' ], bgImage: 'assets/nivel3_bg.jpg' }
+  { id: 's1', title: 'Me enamoraste', artist: 'Daske Gaitán', src: 'audio/nivel1.mp3', bg: [ '#2b1055', '#ff3d81' ], bgImage: 'assets/nivel1_bg.jpg', rival: 'assets/rival_idle1.png' },
+  { id: 's2', title: 'Nos vamos', artist: 'Daske Gaitán', src: 'audio/nivel2.mp3', bg: [ '#0f2027', '#2ee6d6' ], bgImage: 'assets/nivel2_bg.jpg', rival: 'assets/rival_idle2.png' },
+  { id: 's3', title: 'Ay Mujer', artist: 'Daske Gaitán', src: 'audio/nivel3.mp3', bg: [ '#232526', '#ffd23f' ], bgImage: 'assets/nivel3_bg.jpg', rival: 'assets/rival_idle3.png' }
 ];
 // Sprites de personajes (PNG con fondo transparente). Si no existen, se dibuja un placeholder.
 const SPRITES = {
@@ -13,8 +14,7 @@ const SPRITES = {
     good: 'assets/player_good.png',
     bad: 'assets/player_bad.png',
     miss: 'assets/player_miss.png'
-  },
-  rival: { idle: 'assets/rival_idle.png' } // Retador
+  }
 };
 const NAMES = { player: 'Daske Gaitán', rival: 'Retador' };
 // bgImage = imagen de fondo de ese nivel (se estira para cubrir toda la pantalla).
@@ -51,6 +51,8 @@ let poseP = 'idle', poseUntil = 0; // pose actual del jugador
 const setPose = (p) => { poseP = p; poseUntil = performance.now() + 450; };
 const bgImgs = {}; // imágenes de fondo de cada nivel
 SONGS.forEach((s) => { if (s.bgImage) { const im = new Image(); im.onload = () => (bgImgs[s.id] = im); im.src = s.bgImage; } });
+const rivalImgs = {}; // sprite del rival de cada nivel
+SONGS.forEach((s) => { if (s.rival) { const im = new Image(); im.onload = () => (rivalImgs[s.id] = im); im.src = s.rival; } });
 
 /* ===== AUDIO DE EJEMPLO (sintetizado) ===== */
 function makeDemo() {
@@ -381,7 +383,7 @@ function nameTag(text, x, bottom, color) {
 }
 function drawChar(who, pose, x, color, p) {
   const y = H - H * 0.13 - p * 18 * K, bob = Math.sin(performance.now() / 400) * 3 * K;
-  const im = imgs[who + '.' + pose] || imgs[who + '.idle'];
+  const im = who === 'rival' ? rivalImgs[song.id] : (imgs[who + '.' + pose] || imgs[who + '.idle']);
   let top;
   if (im) { const h = H * 0.45, w = (im.width / im.height) * h; g.drawImage(im, x - w / 2, y - h, w, h); top = y - h; }
   else { // placeholder: cambia de color según el estado
